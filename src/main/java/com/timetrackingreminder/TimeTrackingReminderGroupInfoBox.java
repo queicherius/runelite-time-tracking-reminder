@@ -4,7 +4,9 @@ import net.runelite.client.ui.overlay.infobox.InfoBox;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.util.StringJoiner;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class TimeTrackingReminderGroupInfoBox extends InfoBox {
     private final TimeTrackingReminderPlugin plugin;
@@ -21,14 +23,17 @@ public class TimeTrackingReminderGroupInfoBox extends InfoBox {
 
     @Override
     public String getTooltip() {
-        // The tooltip doesn't show newline characters so using comma instead
-        StringJoiner tooltip = new StringJoiner(", ", "Your ", " are ready.");
-        for (TimeTrackingReminderInfoBox box : plugin.getReminderInfoBoxes()) {
-            if (box.getShouldShowInfoBox().getAsBoolean()) {
-                tooltip.add(box.getShortName());
-            }
+        List<TimeTrackingReminderInfoBox> ready = Arrays.stream(plugin.getReminderInfoBoxes())
+                .filter(box -> box.getShouldShowInfoBox().getAsBoolean())
+                .collect(Collectors.toList());
+        if (ready.size() == 1) {
+            return ready.get(0).getTooltip();
         }
-        return tooltip.toString();
+
+        // The tooltip doesn't show newline characters so using comma instead
+        return ready.stream()
+                .map(TimeTrackingReminderInfoBox::getShortName)
+                .collect(Collectors.joining(", ", "Your ", " are ready."));
     }
 
     @Override
